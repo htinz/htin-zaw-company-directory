@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Bootstrap css -->
+    <link
+      rel="stylesheet"
+      href="node_modules/bootstrap/dist/css/bootstrap.min.css"
+    />
+    <!-- Font awesome css -->
+    <link
+      rel="stylesheet"
+      href="node_modules/@fortawesome/fontawesome-free/css/all.min.css"
+    />
+    <!-- Custom css -->
+    <link rel="stylesheet" href="css/style.css" />
+    <title>Company Directory</title>
+    <link rel="icon" href="favicon_io/favicon.ico" />
+  </head>
+  <body>
+    <!-- =========== Preloader =========== -->
+    <div id="preloader">
+      <!-- Add pre-loader HTML (loading animation or message) -->
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+    </div>
+
+    <section>
+      <div class="appHeader">
+        <!-- ======================= Search Bar ===================== -->
+        <div class="row">
+          <div class="col">
+            <input
+              id="searchInp"
+              class="form-control mb-3"
+              placeholder="search"
+            />
+          </div>
+          <!-- ======================= Refresh, Filter & Add Icons ===================== -->
+          <div class="col-6 text-end me-2">
+            <div class="btn-group" role="group" aria-label="buttons">
+              <button id="refreshBtn" type="button" class="btn btn-primary">
+                <i class="fa-solid fa-refresh fa-fw"></i>
+              </button>
+              <button id="filterBtn" type="button" class="btn btn-primary">
+                <i class="fa-solid fa-filter fa-fw"></i>
+              </button>
+              <button id="addBtn" type="button" class="btn btn-primary">
+                <i class="fa-solid fa-plus fa-fw"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+        <!-- ======================= Pesonnel , Deparment & Location Btn =============== -->
+        <ul class="nav nav-tabs" id="myTab" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button
+              class="nav-link active"
+              id="personnelBtn"
+              data-bs-toggle="tab"
+              data-bs-target="#personnel-tab-pane"
+              type="button"
+              role="tab"
+              aria-controls="home-tab-pane"
+              aria-selected="true"
+            >
+              <i class="fa-solid fa-person fa-lg fa-fw"></i
+              ><span class="d-none d-sm-block">Personnel</span>
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button
+              class="nav-link"
+              id="departmentsBtn"
+              data-bs-toggle="tab"
+              data-bs-target="#departments-tab-pane"
+              type="button"
+              role="tab"
+              aria-controls="profile-tab-pane"
+              aria-selected="false"
+            >
+              <i class="fa-solid fa-building fa-lg fa-fw"></i
+              ><span class="d-none d-sm-block">Departments</span>
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button
+              class="nav-link"
+              id="locationsBtn"
+              data-bs-toggle="tab"
+              data-bs-target="#locations-tab-pane"
+              type="button"
+              role="tab"
+              aria-controls="contact-tab-pane"
+              aria-selected="false"
+            >
+              <i class="fa-solid fa-map-location-dot fa-lg fa-fw"></i
+              ><span class="d-none d-sm-block">Locations</span>
+            </button>
+          </li>
+        </ul>
+      </div>
+      <!-- ======================= Pesonnel , Deparment & Location Table Bodys ===================== -->
+      <div class="tab-content bg-white">
+        <div
+          class="tab-pane show active"
+          id="personnel-tab-pane"
+          role="tabpanel"
+          aria-labelledby="home-tab"
+          tabindex="0"
+        >
+          <table class="table table-hover">
+            <tbody id="personnelTableBody">
+              <!-- Below is an example row. Create a JS function that interogates the database and 
+                dynamically creates the HTML for the table contents. -->
+            </tbody>
+          </table>
+        </div>
+        <div
+          class="tab-pane"
+          id="departments-tab-pane"
+          role="tabpanel"
+          aria-labelledby="profile-tab"
+          tabindex="0"
+        >
+          <table class="table table-hover">
+            <tbody id="departmentTableBody">
+              <!-- Below is an example row. Create a JS function that interogates the database and 
+                dynamically creates the HTML for the table contents. -->
+            </tbody>
+          </table>
+        </div>
+        <div
+          class="tab-pane"
+          id="locations-tab-pane"
+          role="tabpanel"
+          aria-labelledby="contact-tab"
+          tabindex="0"
+        >
+          <table class="table table-hover">
+            <tbody id="locationTableBody">
+              <!-- Below is an example row. Create a JS function that interogates the database and 
+                dynamically creates the HTML for the table contents. -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <!-- ========================== Footer =========================== -->
+      <footer class="border-top text-center fw-bold">
+        <p class="fw-light my-3">Company Directory version 1.0</p>
+      </footer>
+    </section>
+    <!-- ========================== Edit Modal =========================== -->
+    <!-- Edit personnel -->
+    <div
+      id="editPersonnelModal"
+      class="modal fade"
+      tabindex="-1"
+      data-bs-backdrop="false"
+      data-bs-keyboard="false"
+      aria-labelledby="exampleModalLabel"
+      aria-hidden="true"
+    >
+      <!--   the last two classes centre the modal and, if the content is too long, ensures  -->
+      <!--   that the header and footer are always on display by making the body scroll -->
+      <div
+        class="modal-dialog modal-sm modal-dialog-centered modal-dialog-scrollable"
+      >
+        <div class="modal-content shadow">
+          <div class="modal-header bg-primary bg-gradient text-white">
+            <h5 class="modal-title">Edit employee</h5>
+            <button
+              type="button"
+              class="btn-close btn-close-white"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <form id="editPersonnelFormUpdate">
+              <input
+                type="hidden"
+                id="editPersonnelEmployeeID"
+                name="editPersonnelEmployeeID"
+              />
+              <div class="form-floating mb-3">
+                <input
+                  type="text"
+                  class="form-control"
+                  id="editPersonnelFirstName"
+                  name="editPersonnelFirstName"
+                  placeholder="First name"
+                />
+                <label for="editPersonnelFirstName">First name</label>
+              </div>
+              <div class="form-floating mb-3">
+                <input
+                  type="text"
+                  class="form-control"
+                  id="editPersonnelLastName"
+                  name="editPersonnelLastName"
+                  placeholder="Last name"
+                />
+                <label for="editPersonnelLastName">Last name</label>
+              </div>
+              <div class="form-floating mb-3">
+                <input
+                  type="text"
+                  class="form-control"
+                  id="editPersonnelJobTitle"
+                  name="editPersonnelJobTitle"
+                  placeholder="Job title"
+                />
+                <label for="editPersonnelJobTitle">Job Title</label>
+              </div>
+              <div class="form-floating mb-3">
+                <input
+                  type="email"
+                  class="form-control"
+                  id="editPersonnelEmailAddress"
+                  name="editPersonnelEmailAddress"
+                  placeholder="Email address"
+                />
+                <label for="editPersonnelEmailAddress">Email Address</label>
+              </div>
+              <div class="form-floating">
+                <select
+                  class="form-select"
+                  id="editPersonnelDepartment"
+                  name="editPersonnelDepartment"
+                  placeholder="Department"
+                ></select>
+                <label for="editPersonnelDepartment">Department</label>
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer">
+            <button
+              type="submit"
+              form="editPersonnelFormUpdate"
+              class="btn btn-outline-primary btn-sm myBtn"
+            >
+              SAVE
+            </button>
+            <button
+              type="button"
+              class="btn btn-outline-primary btn-sm myBtn"
+              data-bs-dismiss="modal"
+            >
+              CANCEL
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Edit Department Modal -->
+    <div
+      id="editDepartmentModal"
+      class="modal fade"
+      tabindex="-1"
+      aria-labelledby="editDepartmentModalLabel"
+      aria-hidden="true"
+    >
+      <div
+        class="modal-dialog modal-sm modal-dialog-centered modal-dialog-scrollable"
+      >
+        <div class="modal-content shadow">
+          <div class="modal-header bg-primary bg-gradient text-white">
+            <h5 class="modal-title">Edit Department</h5>
+            <button
+              type="button"
+              class="btn-close btn-close-white"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <form id="editDepartmentFormUpdate">
+              <input
+                type="hidden"
+                id="editDepartmentId"
+                name="editDepartmentId"
+              />
+              <div class="form-floating mb-3">
+                <input
+                  type="text"
+                  class="form-control"
+                  id="editDepartmentName"
+                  name="editDepartmentName"
+                  placeholder="Department Name"
+                />
+                <label for="editDepartmentName">Department Name</label>
+              </div>
+              <!-- =============== -->
+              <div class="form-floating">
+                <select
+                  class="form-select"
+                  id="editDepartmentLocation"
+                  name="editDepartmentLocation"
+                  placeholder="Location"
+                ></select>
+                <label for="editDepartmentLocation">Location Name</label>
+              </div>
+              <!-- =============== -->
+            </form>
+          </div>
+          <div class="modal-footer">
+            <button
+              type="submit"
+              form="editDepartmentFormUpdate"
+              class="btn btn-outline-primary btn-sm myBtn"
+            >
+              SAVE
+            </button>
+            <button
+              type="button"
+              class="btn btn-outline-primary btn-sm myBtn"
+              data-bs-dismiss="modal"
+            >
+              CANCEL
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Edit Location Modal -->
+    <div
+      id="editLocationModal"
+      class="modal fade"
+      tabindex="-1"
+      aria-labelledby="editLocationModalLabel"
+      aria-hidden="true"
+    >
+      <div
+        class="modal-dialog modal-sm modal-dialog-centered modal-dialog-scrollable"
+      >
+        <div class="modal-content shadow">
+          <div class="modal-header bg-primary bg-gradient text-white">
+            <h5 class="modal-title">Edit Location</h5>
+            <button
+              type="button"
+              class="btn-close btn-close-white"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <form id="editLocationFormUpdate">
+              <input type="hidden" id="editLocationId" name="editLocationId" />
+              <div class="form-floating mb-3">
+                <input
+                  type="text"
+                  class="form-control"
+                  id="editLocationName"
+                  name="editLocationName"
+                  placeholder="Location Name"
+                />
+                <label for="editLocationName">Location Name</label>
+              </div>
+              <!-- Add any other fields you want to edit for the location -->
+            </form>
+          </div>
+          <div class="modal-footer">
+            <button
+              type="submit"
+              form="editLocationFormUpdate"
+              class="btn btn-outline-primary btn-sm myBtn"
+            >
+              SAVE
+            </button>
+            <button
+              type="button"
+              class="btn btn-outline-primary btn-sm myBtn"
+              data-bs-dismiss="modal"
+            >
+              CANCEL
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================= Filter Popup Modal ==================== -->
+    <!-- Filter Modal -->
+    <div
+      class="modal fade"
+      id="filterModal"
+      tabindex="-1"
+      aria-labelledby="filterModalLabel"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header bg-primary text-white">
+            <h5 class="modal-title" id="filterModalLabel">Filter</h5>
+            <button
+              type="button"
+              class="btn-close btn-close-white"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <!-- Department filter -->
+            <div class="form-floating mb-3">
+              <select class="form-select" id="departmentSelect">
+                <!-- Options for departments -->
+              </select>
+              <label for="departmentSelect" class="form-label"
+                >Department Name</label
+              >
+            </div>
+            <!-- Location filter -->
+            <div class="form-floating mb-3">
+              <select class="form-select" id="locationSelect">
+                <!-- Options for locations -->
+              </select>
+              <label for="locationSelect" class="form-label"
+                >Location Name</label
+              >
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              data-bs-dismiss="modal"
+            >
+              CLOSE
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================= Filter Popup Modal ==================== -->
+    <!-- Small Filter Message Modal -->
+    <div
+      class="modal fade"
+      id="filterMessageModal"
+      tabindex="-1"
+      aria-labelledby="filterMessageModalLabel"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-body text-center">
+            <h5 class="modal-title mb-3" id="filterMessageModalLabel">
+              No Data Found
+            </h5>
+            <p class="text-muted">
+              Oops! We couldn't find any matching data for your selected
+              filters.
+            </p>
+          </div>
+          <div class="modal-footer justify-content-center">
+            <button
+              type="button"
+              class="btn btn-primary"
+              data-bs-dismiss="modal"
+            >
+              OK
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================= Delete Popup Modal ==================== -->
+    <!-- Personnel Confirmation Modal -->
+    <div
+      class="modal fade"
+      id="personnelConfirmationModal"
+      tabindex="-1"
+      role="dialog"
+      aria-labelledby="personnelConfirmationModalLabel"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+          <div class="modal-header bg-primary text-white">
+            <h5 class="modal-title" id="personnelConfirmationModalLabel">
+              Remove employee?
+            </h5>
+            <button
+              type="button"
+              class="btn-close btn-close-white"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <p>
+              Are you sure that you want to remove the entry for
+              <span id="personnelDeleteConfirmation"></span>?
+            </p>
+          </div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-outline-primary"
+              data-bs-dismiss="modal"
+            >
+              NO
+            </button>
+            <button
+              type="button"
+              class="btn btn-outline-primary"
+              id="personnelConfirmDeleteBtn"
+            >
+              YES
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Department Confirmation Modal -->
+    <div
+      class="modal fade"
+      id="departmentConfirmationModal"
+      tabindex="-1"
+      role="dialog"
+      aria-labelledby="departmentConfirmationModalLabel"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+          <div class="modal-header bg-primary text-white">
+            <h5 class="modal-title" id="departmentConfirmationModalLabel">
+              Remove department?
+            </h5>
+            <button
+              type="button"
+              class="btn-close btn-close-white"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <p>
+              Are you sure that you want to remove the entry for
+              <span id="departmentDeleteConfirmation"></span>?
+            </p>
+          </div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-outline-primary"
+              data-bs-dismiss="modal"
+            >
+              NO
+            </button>
+            <button
+              type="button"
+              class="btn btn-outline-primary"
+              id="departmentConfirmDeleteBtn"
+            >
+              YES
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Location Confirmation Modal -->
+    <div
+      class="modal fade"
+      id="locationConfirmationModal"
+      tabindex="-1"
+      role="dialog"
+      aria-labelledby="locationConfirmationModalLabel"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+          <div class="modal-header bg-primary text-white">
+            <h5 class="modal-title" id="locationConfirmationModalLabel">
+              Remove location?
+            </h5>
+            <button
+              type="button"
+              class="btn-close btn-close-white"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <p>
+              Are you sure that you want to remove the entry for
+              <span id="locationDeleteConfirmation"></span>?
+            </p>
+          </div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-outline-primary"
+              data-bs-dismiss="modal"
+            >
+              NO
+            </button>
+            <button
+              type="button"
+              class="btn btn-outline-primary"
+              id="locationConfirmDeleteBtn"
+            >
+              YES
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================= Department Error Message Modal ==================== -->
+    <!-- Error Message Modal -->
+    <div
+      class="modal fade"
+      id="departmentErrorMessageModal"
+      tabindex="-1"
+      aria-labelledby="departmentErrorMessageModalLabel"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header bg-primary text-white">
+            <h5 class="modal-title" id="departmentErrorMessageModalLabel">
+              Cannot remove department ...
+            </h5>
+            <button
+              type="button"
+              class="btn-close btn-close-white"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <p id="departmentErrorMessage" class="text-dark"></p>
+          </div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-primary"
+              data-bs-dismiss="modal"
+            >
+              CLOSE
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================= Location Error Message Modal ==================== -->
+    <!-- Location Error Message Modal -->
+    <div
+      class="modal fade"
+      id="locationErrorMessageModal"
+      tabindex="-1"
+      aria-labelledby="locationErrorMessageModalLabel"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header bg-primary text-white">
+            <h5 class="modal-title" id="locationErrorMessageModalLabel">
+              Cannot remove location ...
+            </h5>
+            <button
+              type="button"
+              class="btn-close btn-close-white"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <p id="locationErrorMessage" class="text-dark"></p>
+          </div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-primary"
+              data-bs-dismiss="modal"
+            >
+              CLOSE
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================= Toastfy ==================== -->
+    <!-- Toast Container -->
+    <div
+      class="toast-container position-fixed bottom-0 end-0 p-3"
+      style="z-index: 11"
+    >
+      <div
+        id="toast"
+        class="toast align-items-center text-white bg-success"
+        role="alert"
+        aria-live="assertive"
+        aria-atomic="true"
+      >
+        <div class="d-flex">
+          <div class="toast-body">Data successfully inserted</div>
+          <button
+            type="button"
+            class="btn-close me-2 m-auto"
+            data-bs-dismiss="toast"
+            aria-label="Close"
+          ></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================= Added modals ==================== -->
+    <!-- Add Personnel Modal -->
+    <div
+      class="modal fade"
+      id="addPersonnelModal"
+      tabindex="-1"
+      aria-labelledby="addPersonnelModalLabel"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header bg-primary">
+            <h5 class="modal-title text-white" id="addPersonnelModalLabel">
+              Add Personnel
+            </h5>
+            <button
+              type="button"
+              class="btn-close btn-close-white"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <form id="addPersonnelForm">
+              <div class="form-floating mb-3">
+                <input
+                  type="text"
+                  class="form-control"
+                  id="addFirstName"
+                  name="addFirstName"
+                  placeholder="First Name"
+                  required
+                />
+                <label for="addFirstName" class="form-label">First Name</label>
+              </div>
+              <div class="form-floating mb-3">
+                <input
+                  type="text"
+                  class="form-control"
+                  id="addLastName"
+                  name="addLastName"
+                  placeholder="Last Name"
+                  required
+                />
+                <label for="addLastName" class="form-label">Last Name</label>
+              </div>
+              <div class="form-floating mb-3">
+                <input
+                  type="text"
+                  class="form-control"
+                  id="addEmail"
+                  name="addEmail"
+                  placeholder="Email"
+                  required
+                />
+                <label for="addEmail" class="form-label">Email</label>
+              </div>
+              <div class="form-floating mb-3">
+                <select class="form-select" id="addDepartmentSelect">
+                  <option value="" selected>Choose Department</option>
+                </select>
+                <label for="addDepartmentSelect" class="form-label"
+                  >Department</label
+                >
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-outline-primary btn-sm myBtn"
+              data-bs-dismiss="modal"
+            >
+              CANCEL
+            </button>
+            <button
+              type="submit"
+              form="addPersonnelForm"
+              class="btn btn-outline-primary btn-sm myBtn"
+            >
+              SAVE
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add Department Modal -->
+    <div
+      class="modal fade"
+      id="addDepartmentModal"
+      tabindex="-1"
+      aria-labelledby="addDepartmentModalLabel"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header bg-primary">
+            <h5 class="modal-title text-white" id="addDepartmentModalLabel">
+              Add Department
+            </h5>
+            <button
+              type="button"
+              class="btn-close btn-close-white"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <form id="addDepartmentForm">
+              <div class="form-floating mb-3">
+                <input
+                  type="text"
+                  class="form-control"
+                  id="departmentName"
+                  name="departmentName"
+                  placeholder="Department Name"
+                  required
+                />
+                <label for="departmentName" class="form-label"
+                  >Department Name</label
+                >
+              </div>
+              <div class="form-floating mb-3">
+                <select class="form-select" id="departmentLocationName">
+                  <option value="" selected>Choose Location</option>
+                </select>
+                <label for="departmentLocationName" class="form-label"
+                  >Location Name</label
+                >
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-outline-primary btn-sm myBtn"
+              data-bs-dismiss="modal"
+            >
+              CANCEL
+            </button>
+            <button
+              type="submit"
+              form="addDepartmentForm"
+              class="btn btn-outline-primary btn-sm myBtn"
+            >
+              SAVE
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add Location Modal -->
+    <div
+      class="modal fade"
+      id="addLocationModal"
+      tabindex="-1"
+      aria-labelledby="addLocationModalLabel"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header bg-primary">
+            <h5 class="modal-title text-white" id="addLocationModalLabel">
+              Add Location
+            </h5>
+            <button
+              type="button"
+              class="btn-close btn-close-white"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <form id="addLocationForm">
+              <div class="form-floating mb-3">
+                <input
+                  type="text"
+                  class="form-control"
+                  id="locationName"
+                  name="locationName"
+                  placeholder="Location Name"
+                  required
+                />
+                <label for="locationName">Location Name</label>
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-outline-primary btn-sm myBtn"
+              data-bs-dismiss="modal"
+            >
+              CANCEL
+            </button>
+            <button
+              type="submit"
+              form="addLocationForm"
+              class="btn btn-outline-primary btn-sm myBtn"
+            >
+              SAVE
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script src="node_modules/jquery/dist/jquery.min.js"></script>
+    <script src="node_modules/bootstrap/dist/js/bootstrap.min.js"></script>
+    <script src="js/script.js"></script>
+  </body>
+</html>
